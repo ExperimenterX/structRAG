@@ -1,0 +1,198 @@
+\chapter{Methodology}
+
+This chapter presents the methodological design of the systems evaluated in this work. We describe the different retrieval-augmented generation (RAG) architectures considered, including traditional retrieval pipelines, structured retrieval approaches, compression-based methods, and layered architectures inspired by recent research such as CLaRa. The focus is on how information is retrieved, transformed, and represented before being passed to the language model.
+
+\section{Overview of the Pipeline}
+
+All approaches in this study follow a common high-level structure:
+
+\begin{equation}
+y = G(q, C)
+\end{equation}
+
+where $q$ is the input query, $C$ is the constructed context derived from retrieval, and $G$ is the generation function implemented by a large language model.
+
+The primary difference across methods lies in how the context $C$ is constructed:
+
+\begin{itemize}
+    \item Raw text retrieval (Traditional RAG)
+    \item Structured retrieval (Knowledge Graph-based)
+    \item Compressed representations (LLM-based compression)
+    \item Layered reasoning and compression (CLaRa-inspired architecture)
+\end{itemize}
+
+\section{Traditional RAG Pipeline}
+
+The traditional RAG baseline follows a hybrid retrieval pipeline combining dense and sparse methods.
+
+\subsection{Dense Retrieval}
+
+Documents are embedded into a vector space using a neural embedding model:
+
+\begin{equation}
+\mathbf{d}_i = f(d_i), \quad \mathbf{q} = f(q)
+\end{equation}
+
+Similarity is computed using cosine similarity:
+
+\begin{equation}
+\text{sim}(q, d_i) = \frac{\mathbf{q} \cdot \mathbf{d}_i}{\|\mathbf{q}\| \|\mathbf{d}_i\|}
+\end{equation}
+
+The embeddings are indexed using FAISS for efficient nearest-neighbor search.
+
+\subsection{Sparse Retrieval (BM25)}
+
+Sparse retrieval scores documents based on lexical overlap:
+
+\begin{equation}
+\text{score}(q, d) = \sum_{t \in q} \text{IDF}(t) \cdot \frac{f(t, d)}{f(t, d) + k}
+\end{equation}
+
+This ensures precise matching for keyword-heavy queries.
+
+\subsection{Hybrid Retrieval and Reranking}
+
+Dense and sparse results are combined:
+
+\begin{equation}
+S(d) = \alpha \cdot S_{dense}(d) + (1 - \alpha) \cdot S_{bm25}(d)
+\end{equation}
+
+A cross-encoder reranker refines the top-k results, improving final context quality.
+
+The selected passages are concatenated and passed to the LLM as raw text tokens.
+
+\section{StructRAG: NLP-Based Knowledge Graph Retrieval}
+
+StructRAG introduces structured retrieval through graph construction.
+
+\subsection{Graph Construction}
+
+Documents are processed using NLP techniques to extract:
+
+\begin{itemize}
+    \item Entities
+    \item Relationships
+\end{itemize}
+
+These are used to construct a graph:
+
+\begin{equation}
+G = (V, E)
+\end{equation}
+
+where $V$ represents entities and $E$ represents relationships.
+
+\subsection{Graph-Based Retrieval}
+
+Instead of retrieving independent chunks, the system retrieves:
+
+\begin{itemize}
+    \item Relevant nodes
+    \item Multi-hop paths
+\end{itemize}
+
+This allows reasoning over connected information:
+
+\begin{equation}
+C = \{v_1 \rightarrow v_2 \rightarrow ... \rightarrow v_k\}
+\end{equation}
+
+The retrieved paths are linearized into text before being passed to the LLM.
+
+\section{LLM-Based Compression Retrieval}
+
+This approach uses the language model to compress retrieved context.
+
+\subsection{Context Compression}
+
+Given retrieved passages $R = \{d_1, ..., d_k\}$, the LLM generates a compressed summary:
+
+\begin{equation}
+C = \text{LLM}_{compress}(R)
+\end{equation}
+
+This reduces redundancy and improves token efficiency.
+
+\subsection{Motivation}
+
+Traditional RAG passes raw text, which leads to:
+
+\begin{itemize}
+    \item Redundant tokens
+    \item Inefficient context usage
+\end{itemize}
+
+Compression enables:
+
+\begin{itemize}
+    \item More relevant information within fixed context limits
+    \item Better utilization of token budget
+\end{itemize}
+
+\section{CLaRa-Inspired Architecture}
+
+We implement a pipeline inspired by the CLaRa architecture, focusing on its compositional and compression-based design.
+
+\subsection{Architecture Overview}
+
+CLaRa introduces a layered pipeline consisting of:
+
+\begin{itemize}
+    \item Compressor
+    \item Query Reasoner
+    \item Generator
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Images/clara_architecture.png}
+    \caption{CLaRa-inspired layered retrieval and generation pipeline}
+\end{figure}
+
+\subsection{Compressed Representation}
+
+Instead of raw tokens, documents are transformed into compressed representations:
+
+\begin{equation}
+z = \phi(d)
+\end{equation}
+
+where $z$ represents a compressed memory representation.
+
+These representations act as \textit{memory tokens}, enabling efficient use of the model’s context window.
+
+\subsection{Layered Processing}
+
+The pipeline operates as:
+
+\begin{equation}
+z = \text{compress}(R), \quad q' = \text{reason}(q, z), \quad y = \text{generate}(q', z)
+\end{equation}
+
+This separates retrieval, reasoning, and generation into distinct stages.
+
+\subsection{Noisy Retrieval Variant}
+
+To evaluate robustness, a noisy variant is introduced:
+
+\begin{itemize}
+    \item Irrelevant documents are added to retrieval
+    \item Compression must filter useful information
+\end{itemize}
+
+This tests the ability of structured pipelines to handle degraded retrieval conditions.
+
+\section{Comparison Perspective}
+
+Across all methods, the key dimensions of comparison are:
+
+\begin{itemize}
+    \item Retrieval strategy (dense, sparse, structured)
+    \item Context representation (raw tokens vs compressed vs structured)
+    \item Token efficiency
+    \item Robustness to noise
+\end{itemize}
+
+These dimensions form the basis for the experimental evaluation presented in the next chapter.

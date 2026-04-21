@@ -1,0 +1,62 @@
+\documentclass[11pt]{report}
+
+\usepackage{projectreport}
+
+\setcounter{tocdepth}{1}
+% ------------------------------------------------------------------------------
+% Enter your details here
+% ------------------------------------------------------------------------------
+\newcommand{\name}{Bhavani Shankar}
+\newcommand{\course}{MS in Computer Science}
+% \newcommand{\projecttitle}{StructRAG: Analysis of RAG Architectures}
+\newcommand{\submissiondate}{Spring 2026}
+\newcommand{\uin}{665842447} % UIN
+
+% Committee details
+\newcommand{\advisor}{Dr. Cornelia Caragea}
+\newcommand{\advisorrole}{Professor}
+\newcommand{\advisoremail}{cornelia@uic.edu}
+
+\newcommand{\readerone}{Dr. Committee Member One}
+\newcommand{\readeronerole}{Associate Professor}
+\newcommand{\readeroneemail}{readerone@uic.edu}
+
+% ------------------------------------------------------------------------------
+% Document
+% ------------------------------------------------------------------------------
+\begin{document}
+
+\maketitle
+
+\chapter*{Abstract}
+
+Retrieval-Augmented Generation (RAG) systems have evolved with a wide range of retrieval strategies, from traditional dense retrieval to more structured and graph-based approaches. Recent architectural developments, such as Apple’s CLaRa, further highlight the shift toward layered and compositional retrieval designs. Despite this progress, understanding the trade-offs between these different architectures remains an open challenge.
+
+In this work, we present StructRAG, a multi-strategy analysis of RAG architectures. We examine several retrieval paradigms, including traditional RAG, knowledge graph-based retrieval, CLaRa and its noisy variant, and an LLM-based graph retrieval approach, all evaluated within a unified experimental setup. We evaluate these approaches across five benchmark question answering datasets: HotpotQA, MuSiQue, Natural Questions, TriviaQA, and 2WikiMultiHopQA.
+
+This work aims to investigate whether improvements in RAG performance are driven primarily by advances in retrieval architecture or by increased computational investment, and to better understand the role of structured retrieval in complex question answering tasks.
+
+\tableofcontents
+\listoffigures
+\listoftables
+% \lstlistoflistings % comment out if not needed
+
+\newpage
+\setcounter{page}{1}
+\pagenumbering{arabic}
+
+\include{chapter1}
+\include{chapter2}
+\include{chapter3}
+\include{chapter4}
+\include{chapter5}
+\include{chapter6}
+
+\addcontentsline{toc}{chapter}{References}
+\renewcommand\bibname{References}
+\nocite{*}
+\printbibliography
+
+% \include{appendix}
+
+\end{document}

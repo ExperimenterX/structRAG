@@ -1,0 +1,101 @@
+% ------------------------------------------------------------------------------
+% Chapter 2
+% ------------------------------------------------------------------------------
+\chapter{Background and Related Work} % enter the name of the chapter here
+\label{cha:back} % enter the chapter label here (for cross referencing)
+
+This chapter reviews the foundational concepts and prior research relevant to this work. We begin with retrieval-augmented generation (RAG), followed by an overview of retrieval strategies and architectural developments. We then discuss recent advances such as Apple’s CLaRa, evaluation methodologies, and insights from prior work.
+
+\section{Retrieval-Augmented Generation}
+
+Retrieval-Augmented Generation (RAG) addresses a key limitation of large language models (LLMs): the inability to access external and up-to-date knowledge beyond their fixed training data. By integrating a retrieval step into the generation pipeline, RAG systems enable models to ground their responses in external information sources.
+
+A standard RAG system consists of a retriever and a generator. The retriever identifies relevant documents or passages given a query, and the generator produces an answer conditioned on this retrieved context. The effectiveness of RAG systems depends not only on retrieval quality but also on how efficiently the retrieved information is represented and consumed within the model’s context window.
+
+\section{Retrieval Strategies}
+
+Retrieval is central to RAG performance, and multiple strategies have been explored to improve relevance, coverage, and efficiency.
+
+\subsection{Sparse Retrieval}
+
+Sparse retrieval methods, such as BM25, rely on lexical matching between queries and documents. These approaches are effective when queries contain explicit keywords or named entities but struggle with semantic variations and paraphrasing.
+
+\subsection{Dense Retrieval}
+
+Dense retrieval encodes queries and documents into continuous vector representations using neural embedding models. These embeddings are stored in vector databases and indexed using similarity search structures such as FAISS. This enables efficient nearest-neighbor search in high-dimensional spaces, allowing retrieval based on semantic similarity rather than exact term matching.
+
+While dense retrieval improves conceptual matching, its effectiveness depends heavily on embedding quality and can suffer from reduced precision when exact matches are required.
+
+\subsection{Hybrid Retrieval}
+
+Hybrid retrieval combines sparse and dense approaches to leverage both lexical precision and semantic understanding. By fusing scores from BM25 and vector-based retrieval, hybrid systems improve recall and robustness across diverse query types. In practice, this often involves parallel retrieval from both indices followed by score normalization and merging.
+
+\subsection{Reranking Methods}
+
+Reranking techniques refine retrieved candidates using more expressive models, such as cross-encoders. These models jointly encode query-document pairs and provide fine-grained relevance scoring. Although reranking improves the quality of retrieved context, it introduces additional computational overhead.
+
+\subsection{Structured and Graph-Based Retrieval}
+
+Structured retrieval methods organize information using entities and relationships, often represented as knowledge graphs. These approaches enable multi-hop reasoning by explicitly modeling connections between pieces of information. More recent work also explores LLM-assisted retrieval, where language models help guide retrieval decisions, compress context, or perform reasoning over retrieved evidence.
+
+\section{RAG Architectures}
+
+In addition to retrieval strategies, architectural design plays a crucial role in determining the effectiveness and efficiency of RAG systems.
+
+\subsection{Traditional RAG}
+
+Traditional RAG systems use a loosely coupled pipeline where retrieved documents are directly passed to the generator. While simple, this approach can be inefficient when handling long contexts, as it relies on raw text tokens within the model’s limited context window.
+
+\subsection{Knowledge Graph RAG}
+
+Knowledge graph-based RAG (KG-RAG) incorporates structured representations to improve reasoning capabilities. By leveraging entity relationships, these systems are better suited for complex and multi-hop queries.
+
+\subsection{Self-RAG and Iterative Retrieval}
+
+Self-RAG and similar approaches introduce iterative retrieval and reasoning, allowing models to refine queries and retrieve intermediate evidence. These architectures improve reasoning performance but increase latency and computational cost.
+
+\subsection{LLM-Augmented Retrieval and Compression}
+
+Recent architectures explore the use of LLMs not only for generation but also for retrieval and context compression. These methods aim to reduce the number of tokens passed to the model while preserving relevant information. Efficient handling of tokens is critical, as context length directly impacts both performance and computational cost in RAG systems.
+
+\section{CLaRa and Recent Advances}
+
+Apple’s CLaRa introduces a compositional RAG architecture that integrates parameter-efficient fine-tuning with a structured retrieval-generation pipeline. It operates on top of a base LLM and incorporates components such as a compressor, a query reasoner, and a generator, implemented using LoRA adapters and trained jointly.
+
+A key innovation in CLaRa is its approach to context representation. Instead of relying solely on raw text tokens, it introduces compressed representations, often referred to as memory tokens, which enable more efficient utilization of the model’s context window. This allows the system to process larger amounts of information while reducing redundancy and computational overhead.
+
+\subsection{Embedding-Based and Soft Compression}
+
+Recent work explores compressing retrieved documents into continuous representations for efficient processing. These approaches reduce context length by replacing raw text with dense embeddings or learned compressed representations. However, many methods train compression modules independently from the generation model, limiting coordination between retrieval and generation.
+
+\subsection{End-to-End Optimization in RAG}
+
+End-to-end optimization of RAG systems remains challenging due to the discrete nature of retrieval. Reinforcement learning approaches attempt to jointly optimize retrieval and generation but are often unstable and computationally expensive. Differentiable reranking methods enable gradient-based optimization but still operate on full text representations, limiting scalability.
+
+CLaRa addresses these challenges by combining compression with joint training in a shared latent space, enabling more efficient coordination between retrieval and generation while reducing reliance on raw token-based representations.
+
+\section{Evaluation Methodologies}
+
+Evaluating RAG systems requires a combination of retrieval, generation, and efficiency metrics.
+
+\subsection{Retrieval Metrics}
+
+Retrieval quality is typically measured using metrics such as Recall@k, which evaluates whether relevant information appears among the top retrieved results.
+
+\subsection{Generation and Faithfulness Metrics}
+
+Generation quality is assessed through measures such as answer completeness, keyword coverage, and factual grounding. Faithfulness metrics evaluate whether generated responses are supported by retrieved evidence.
+
+\subsection{Efficiency and Context Utilization}
+
+Efficiency is a critical consideration in modern RAG systems. Metrics such as latency, token usage, and context length directly influence system performance and cost. As models process longer contexts, efficient representation of retrieved information becomes increasingly important, motivating approaches such as compression and structured retrieval.
+
+\section{Prior Work: PersonaRAG}
+
+In previous work, we developed PersonaRAG, a personalized retrieval-augmented generation system designed for question answering over a small, heterogeneous corpus of personal documents :contentReference[oaicite:0]{index=0}. The system integrated multiple retrieval strategies, including dense retrieval using vector embeddings indexed through FAISS, sparse retrieval using BM25, and hybrid retrieval combining both approaches.
+
+A cross-encoder reranking stage was introduced to refine retrieved candidates, improving the relevance of context provided to the language model. Additionally, the system incorporated a verification mechanism to ensure that generated responses were grounded in retrieved evidence.
+
+Experimental results demonstrated that hybrid retrieval with reranking achieved the best balance between recall, answer quality, and factual support :contentReference[oaicite:1]{index=1}. These findings highlighted the importance of combining semantic and lexical signals, as well as the role of ranking and context selection in improving RAG performance.
+
+However, this work focused primarily on retrieval strategies within a single pipeline and did not explore broader architectural variations. These limitations motivate the current study, which extends the investigation to multiple RAG architectures, including structured, layered, and compression-based approaches, to better understand the trade-offs between retrieval design, context representation, and computational cost.

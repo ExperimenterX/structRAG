@@ -1,0 +1,163 @@
+% ------------------------------------------------------------------------------
+% Project Report Template style file
+% ------------------------------------------------------------------------------
+
+\ProvidesPackage{projectreport}
+\NeedsTeXFormat{LaTeX2e}
+
+% ------------------------------------------------------------------------------
+% Packages
+% ------------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{hyperref}
+\usepackage{parskip}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{blindtext}
+\usepackage{array}
+
+% ------------------------------------------------------------------------------
+% Page setup
+% ------------------------------------------------------------------------------
+\usepackage{geometry}
+\geometry{a4paper, margin=1in, twoside}
+\usepackage{setspace}
+\doublespacing
+
+% ------------------------------------------------------------------------------
+% Referencing
+% ------------------------------------------------------------------------------
+\usepackage[
+    backend=biber,
+    style=numeric,
+    sorting=none
+]{biblatex}
+\addbibresource{references.bib}
+\DeclareNameAlias{sortname}{family-given}
+\setlength\bibitemsep{1em}
+
+% ------------------------------------------------------------------------------
+% Code listings
+% ------------------------------------------------------------------------------
+\usepackage{listings}
+\usepackage{xcolor}
+\lstdefinestyle{matlabcode}{
+    backgroundcolor=\color{gray!10},
+    commentstyle=\color{green!50!black},
+    keywordstyle=\color{blue},
+    stringstyle=\color{magenta},
+    basicstyle=\linespread{1}\footnotesize\ttfamily,
+    numberstyle=\tiny,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=t,
+    frame=single,
+    keepspaces=true,
+    language=matlab,
+    numbers=none,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    aboveskip=1em,
+    belowskip=1em,
+    belowcaptionskip=12pt
+}
+
+% ------------------------------------------------------------------------------
+% Headers and footers
+% ------------------------------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\setlength{\headheight}{14.5pt}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptername\ \thechapter.\ #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\ #1}}
+\fancyhead[LE,RO]{\rightmark}
+\fancyhead[LO,RE]{\leftmark}
+
+% ------------------------------------------------------------------------------
+% Title page
+% ------------------------------------------------------------------------------
+\renewcommand{\maketitle}{
+    \thispagestyle{empty}
+    \begin{center}
+        \vspace*{0.2cm}
+        \includegraphics[width=4cm]{Images/uic-logo.png}\par
+        \vspace{0.05cm}
+
+        {\Large University of Illinois Chicago\par}
+        \vspace{0.05cm}
+        {\Large Department of Computer Science\par}
+
+        {\Huge\bfseries StructRAG \par}
+        \vspace{0.3cm}
+        {\Large A Multi-Strategy Analysis of RAG Architectures \par}
+
+        {\Large by \par}
+        \vspace{0.1cm}
+        {\Large\bfseries \name \par}
+        \vspace{0.1cm}
+        {\large UIN: \uin \par}
+
+        \vspace{0.8cm}
+        {\Large \course \par}
+
+        \vspace{0.1cm}
+        {\large Graduation Semester: \submissiondate \par}
+
+        \vspace{1.0cm}
+        {\large\bfseries Committee Members \par}
+        \vspace{0.7cm}
+        
+        \noindent
+        \begin{minipage}{0.48\textwidth}
+        \centering
+        \advisor
+        \par
+        \vspace{0.1cm}
+        \advisorrole
+        \par
+        \vspace{0.1cm}
+        \advisoremail
+        \end{minipage}
+        \hfill
+        \begin{minipage}{0.48\textwidth}
+        \centering
+        \readerone
+        \par
+        \vspace{0.1cm}
+        \readeronerole 
+        \par
+        \vspace{0.1cm}
+        \readeroneemail
+        \end{minipage}
+        
+        
+    \end{center}
+
+    \pagenumbering{roman}
+    \setcounter{page}{1}
+}
+
+% ------------------------------------------------------------------------------
+% Theorem environments
+% ------------------------------------------------------------------------------
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newtheoremstyle{break}%
+    {}{}%
+    {}{}%
+    {\bfseries}{}%
+    {\newline}{}
+\theoremstyle{break}
+\newtheorem{example}{Example}[chapter]

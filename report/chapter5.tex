@@ -1,0 +1,197 @@
+\chapter{Results and Analysis}
+
+\section{Dataset-wise Performance}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccccccccc}
+\toprule
+& \multicolumn{2}{c}{CLaRa RAG} 
+& \multicolumn{2}{c}{CLaRa Noisy} 
+& \multicolumn{2}{c}{Traditional RAG} 
+& \multicolumn{2}{c}{StructRAG} 
+& \multicolumn{2}{c}{LLM-Compress} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11}
+Dataset 
+& F1 & EM 
+& F1 & EM 
+& F1 & EM 
+& F1 & EM 
+& F1 & EM \\
+\midrule
+2WikiMulti & 0.416 & 0.353 & 0.383 & 0.325 & 0.356 & 0.174 & 0.112 & 0.001 & 0.194 & 0.019 \\
+HotpotQA   & 0.651 & 0.523 & 0.657 & 0.527 & 0.294 & 0.106 & 0.219 & 0.078 & 0.296 & 0.103 \\
+MuSiQue    & 0.267 & 0.163 & 0.256 & 0.151 & 0.087 & 0.009 & 0.054 & 0.003 & 0.115 & 0.020 \\
+NQ-Open    & 0.309 & 0.229 & 0.309 & 0.229 & 0.086 & 0.001 & 0.095 & 0.003 & 0.029 & 0.000 \\
+TriviaQA   & 0.768 & 0.705 & 0.768 & 0.705 & 0.327 & 0.151 & 0.282 & 0.132 & 0.351 & 0.152 \\
+\midrule
+Average    & 0.482 & 0.395 & 0.475 & 0.387 & 0.230 & 0.088 & 0.153 & 0.043 & 0.197 & 0.059 \\
+\bottomrule
+\end{tabular}
+\caption{Dataset-wise performance comparison across baselines.}
+\label{tab:dataset_performance}
+\end{table}
+
+CLaRa RAG achieves the strongest performance across all datasets in both F1 and EM. This improvement is consistent with its ability to produce more compact and focused contexts compared to traditional pipelines. By reducing redundancy in retrieved documents, the compression stage presents information in a form that is easier for the language model to utilize, leading to more precise answer generation.
+
+The minimal degradation observed in the noisy variant further supports this observation. Despite a substantial increase in context size, performance remains nearly unchanged, indicating that the pipeline effectively prioritizes relevant information even in the presence of noise. In contrast, traditional RAG pipelines concatenate all retrieved passages directly, requiring the model to implicitly filter useful information from longer and less structured contexts, which leads to unstable and often imprecise outputs.
+
+Traditional RAG performs significantly worse, particularly in exact match, suggesting that while relevant information is often retrieved, it is not effectively utilized during generation. This behavior highlights a key limitation of raw context concatenation, where redundancy and lack of structure increase the difficulty of extracting precise answers.
+
+StructRAG underperforms despite introducing structured retrieval. The results suggest that while graph-based retrieval provides relational information, the subsequent linearization into text does not preserve this structure in a form that is useful for the language model. As a result, the generated context becomes larger and less coherent, reducing its effectiveness.
+
+The LLM-Compress baseline also fails to provide consistent improvements. Although it reduces context length, the reliance on prompt-based summarization introduces variability and often removes important details. This leads to unstable performance across datasets and significantly higher latency, indicating that compression alone is insufficient without controlled structure and consistency.
+
+Overall, these observations suggest that the primary challenge in RAG systems is not retrieval quality alone, but how retrieved information is structured, filtered, and presented to the language model.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Images/performance.png}
+    \caption{Performance comparison across baselines.}
+    \label{fig:overall_performance}
+\end{figure}
+
+As shown in Figure~\ref{fig:overall_performance}, CLaRa-based approaches significantly outperform all other baselines across both F1 and EM metrics, while traditional and structured retrieval methods lag behind.
+
+\section{Efficiency and Trade-off Analysis}
+
+To further analyze system behavior beyond accuracy, we evaluate the trade-offs between performance, latency, context efficiency, and retrieval effectiveness.
+
+\subsection{Performance vs. Latency}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{Images/pervslat.png}
+\caption{Performance vs. inference latency across baselines (F1 and EM).}
+\label{fig:perf_vs_latency}
+\end{figure}
+
+As shown in Figure~\ref{fig:perf_vs_latency}, CLaRa-based approaches achieve the best trade-off between performance and latency. Despite introducing an additional compression stage, CLaRa maintains lower latency than traditional pipelines, indicating that reduced context size improves overall inference efficiency.
+
+In contrast, the LLM-Compress baseline exhibits the highest latency while failing to improve performance, demonstrating that naive compression through additional model calls introduces significant overhead without corresponding gains.
+
+\subsection{Context Efficiency Analysis}
+
+Figure~\ref{fig:context_efficiency} highlights the relationship between context size and performance. CLaRa achieves higher performance with relatively smaller context sizes compared to other baselines, demonstrating efficient utilization of retrieved information.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{Images/convsper.png}
+\caption{Performance vs. context size (token count).}
+\label{fig:context_efficiency}
+\end{figure}
+
+StructRAG produces the largest context sizes but performs poorly, indicating that increasing context length without effective filtering reduces usefulness. Similarly, traditional RAG and LLM-based compression show limited gains despite comparable or larger context sizes.
+
+\subsection{Retrieval vs. Reasoning Analysis}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{Images/retvsres.png}
+\caption{Retrieval quality vs. reasoning effectiveness (Recall@K vs. Support Rate).}
+\label{fig:retrieval_vs_reasoning}
+\end{figure}
+
+Figure~\ref{fig:retrieval_vs_reasoning} illustrates the relationship between retrieval quality and reasoning effectiveness. While all baselines achieve relatively high recall, there is a significant gap in support rate, which measures the ability to utilize retrieved information for answer generation.
+
+CLaRa maintains both high recall and high support rate, indicating effective transformation of retrieved information into useful reasoning context. In contrast, traditional RAG and StructRAG exhibit high recall but low support rates, suggesting that retrieval alone does not guarantee improved performance without proper context structuring.
+
+\section{Dataset-Level Performance Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Images/em-per-matrix.png}
+    \caption{Exact Match (EM) performance matrix across datasets and baselines, visualized as a heatmap.}
+    \label{fig:em_matrix}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Images/f1-per-matrix.png}
+    \caption{F1 score performance matrix across datasets and baselines, visualized as a heatmap.}
+    \label{fig:f1_matrix}
+\end{figure}
+
+The performance matrices in Figures~\ref{fig:em_matrix} and~\ref{fig:f1_matrix} provide a detailed view of how each baseline behaves across different datasets.
+
+A consistent pattern emerges where CLaRa-based approaches achieve the highest performance across all datasets in both F1 and EM metrics. This trend is particularly pronounced in multi-hop datasets such as HotpotQA and 2WikiMultiHopQA, where the gap between CLaRa and other baselines becomes significantly larger.
+
+Traditional RAG demonstrates moderate F1 scores but extremely low EM values across most datasets. This indicates that while relevant context is often retrieved, the model struggles to generate precise answers. The discrepancy between F1 and EM highlights limitations in reasoning and answer formulation when operating on unstructured and redundant context.
+
+StructRAG exhibits consistently low performance across both metrics. Although it introduces structured retrieval, the results suggest that the linearized graph representations do not effectively preserve useful relational information for the language model, resulting in poor answer generation.
+
+The LLM-Compress baseline shows inconsistent behavior across datasets. While it performs competitively in simpler datasets such as TriviaQA, it fails to generalize to more complex multi-hop tasks, indicating that compression alone is insufficient without controlled structuring of information.
+
+Overall, the matrices reinforce that performance differences are not uniform across datasets, and that architectural design—particularly the ability to structure and filter retrieved information—plays a critical role in handling complex reasoning tasks.
+
+\section{Noise Sensitivity and Retrieval Behavior}
+
+\subsection{Noise Sensitivity Analysis}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Images/noise-sensitivity.png}
+    \caption{Noise sensitivity analysis comparing top-$k$ retrieval settings ($k=5$ vs $k=10$) across datasets for F1 and EM.}
+    \label{fig:noise_sensitivity}
+\end{figure}
+
+Figure~\ref{fig:noise_sensitivity} illustrates the effect of increasing the number of retrieved documents from $k=5$ to $k=10$, thereby introducing additional irrelevant context. Across all datasets, the performance of the CLaRa-based pipeline remains relatively stable, with only minor variations in both F1 and EM.
+
+This behavior indicates strong robustness to retrieval noise. While increasing $k$ introduces more distractor documents, the system continues to maintain performance, suggesting that irrelevant information does not significantly impact answer generation.
+
+In contrast, traditional RAG pipelines are more sensitive to such increases, as all retrieved passages are concatenated and passed directly to the model without filtering.
+
+\subsection{Retrieval and Context Utilization}
+
+To further understand the robustness observed in the noise sensitivity analysis, we examine how retrieved information is utilized during answer generation across different pipelines.
+
+In a typical retrieval setting, the top-$k$ retrieved documents contain a mixture of relevant and irrelevant information. Formally, this retrieved set can be represented as:
+
+\begin{quote}
+$\mathcal{D}_k = \{d_1, d_2, d_3, \dots, d_k\}$
+\end{quote}
+
+where only a subset $\mathcal{D}_r \subset \mathcal{D}_k$ contains information directly relevant to the query. In practice, $\mathcal{D}_r$ is often small, and the majority of retrieved documents act as noise or weak signals.
+
+In traditional RAG pipelines, the entire retrieved set $\mathcal{D}_k$ is concatenated and passed directly to the language model:
+
+\begin{quote}
+$\text{Context} = \text{concat}(d_1, d_2, \dots, d_k)$
+\end{quote}
+
+This forces the model to perform two tasks simultaneously: identifying relevant information and reasoning over it. As the size of $\mathcal{D}_k$ increases, the presence of irrelevant documents introduces significant noise, leading to reduced precision and unstable outputs.
+
+In contrast, the behavior observed in the CLaRa-based pipeline suggests an implicit selection and prioritization mechanism over the retrieved set. Rather than uniformly processing all documents, the effective context utilized by the model can be interpreted as a transformation:
+
+\begin{quote}
+$\text{Context} = f(\mathcal{D}_k) \approx \text{aggregate}(\mathcal{D}_r)$
+\end{quote}
+
+where $f(\cdot)$ represents the intermediate compression and reasoning stages that selectively amplify relevant signals while suppressing irrelevant content.
+
+Empirically, this behavior is reflected in two key observations. First, increasing $k$ introduces additional distractor documents, yet the performance of CLaRa remains stable, indicating that irrelevant documents have limited influence on the final context representation. Second, relevant information is utilized effectively even when it is not ranked at the top of the retrieval results, suggesting that the pipeline does not rely strictly on retrieval ordering.
+
+This distinguishes CLaRa from traditional pipelines, where retrieval ranking directly determines the structure of the input context. Instead, retrieval in CLaRa acts as a candidate generation step, while downstream components transform and refine this set into a representation that is more suitable for reasoning.
+
+Overall, these findings indicate that effective RAG systems require not only high-quality retrieval, but also mechanisms for selective information aggregation and context transformation. This ability to decouple retrieval from utilization plays a critical role in improving both robustness and answer accuracy.
+
+\section{Discussion}
+
+The experiments conducted in this work were motivated by a central question: are improvements in Retrieval-Augmented Generation systems primarily driven by advances in retrieval architecture, or by increased computational effort and context size?
+
+Across all evaluations, a consistent pattern emerges. Improvements in performance are not explained by retrieval quality alone, but by how retrieved information is structured, filtered, and ultimately utilized by the language model.
+
+Traditional RAG demonstrates that reasonable retrieval quality does not guarantee strong answer generation. Although relevant documents are often present within the retrieved set, the model struggles to extract precise answers from large, unstructured, and redundant contexts. This is reflected in the significant gap between F1 and exact match scores, indicating weak answer precision despite partial relevance.
+
+Similarly, StructRAG introduces structured retrieval through graph-based representations, but fails to translate this structure into improved performance. The results suggest that relational information, when converted into linear text, does not retain its usefulness for the language model without an effective mechanism for prioritization and compression.
+
+The LLM-Compress baseline further highlights the limitations of naive context reduction. While it reduces input size, it introduces variability, increased latency, and inconsistent preservation of critical information, leading to unstable performance across datasets.
+
+In contrast, CLaRa-based pipelines demonstrate consistent improvements across all evaluation dimensions. These gains are not solely attributable to better retrieval, but to the introduction of intermediate processing stages that transform retrieved information into a more structured and compact representation. This is further supported by the noise sensitivity analysis, where performance remains stable even as irrelevant documents are introduced, indicating that the system effectively suppresses noise.
+
+Taken together, these findings suggest that the primary bottleneck in RAG systems lies not in candidate retrieval, but in the transformation of retrieved evidence into a representation that the language model can effectively reason over. Retrieval alone acts as a candidate generation mechanism, while downstream processes—such as compression, prioritization, and aggregation—determine how useful that information becomes.
+
+From a system design perspective, this implies that increasing retrieval depth or context size is unlikely to yield proportional improvements in performance. Instead, architectural efforts should focus on mechanisms that refine and structure retrieved information before it is consumed by the model.
+
+Overall, this work demonstrates that the effectiveness of RAG systems is governed by the interaction between retrieval and representation, rather than retrieval quality alone, and highlights the importance of structured context transformation in enabling robust and efficient reasoning.

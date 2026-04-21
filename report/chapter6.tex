@@ -1,0 +1,29 @@
+\chapter{Conclusion and Future Work}
+
+\section{Conclusion}
+
+This work set out to investigate a central question in Retrieval-Augmented Generation (RAG) systems: whether improvements in performance are primarily driven by advances in retrieval architectures or by increased computational investment through larger context and deeper retrieval.
+
+Through a comprehensive evaluation across multiple baselines and benchmark datasets, the results consistently indicate that retrieval quality alone is insufficient to guarantee strong performance. While most approaches are capable of retrieving partially relevant information, the ability to effectively utilize that information for answer generation varies significantly across architectures.
+
+Traditional RAG pipelines demonstrate that raw retrieval, even when reasonably accurate, leads to suboptimal performance due to unstructured and redundant context. Similarly, approaches that introduce structural elements, such as graph-based retrieval, or attempt naive compression through additional model calls, fail to consistently improve outcomes. These methods highlight that neither structure nor compression alone is sufficient without effective integration into the reasoning process.
+
+In contrast, CLaRa-based pipelines show that intermediate processing stages—specifically compression and implicit prioritization—play a critical role in improving both accuracy and efficiency. The results demonstrate that transforming retrieved documents into a more compact and structured representation enables the language model to focus on salient information, resulting in better reasoning and more precise answers. Furthermore, the robustness observed under noisy retrieval conditions suggests that such architectures are capable of selectively utilizing relevant information even in the presence of significant distractors.
+
+Overall, this work demonstrates that the effectiveness of RAG systems is governed not by retrieval alone, but by the interaction between retrieval and representation. Retrieval should be viewed as a candidate generation step, while downstream mechanisms that structure, filter, and prioritize information determine the quality of the final output.
+
+\section{Future Work}
+
+The findings of this study open several directions for future research in improving RAG systems.
+
+First, a natural extension of this work is the exploration of more advanced context transformation mechanisms. While CLaRa demonstrates the effectiveness of compression-based approaches, further research can investigate alternative representations that preserve semantic structure while reducing redundancy. Techniques such as adaptive memory representations or hierarchical context encoding could provide more flexible and scalable solutions.
+
+Second, emerging architectures such as PageIndexRAG present an interesting direction for improving retrieval efficiency and scalability. By organizing information at the page or document level and enabling more structured indexing, such approaches aim to reduce the dependence on large context windows while maintaining high retrieval quality. Integrating ideas from PageIndexRAG with compression-based pipelines could lead to hybrid architectures that combine efficient indexing with effective context utilization.
+
+Third, future work can explore stronger integration between retrieval and reasoning stages. Current pipelines largely treat retrieval as a separate step, but joint optimization of retrieval and generation—while maintaining computational efficiency—remains an open challenge. Developing architectures that allow for tighter coupling between these components without introducing instability or excessive cost would be a significant advancement.
+
+Another important direction is scaling these experiments to larger models and datasets. While this work focuses on a fixed model size and controlled dataset subsets, evaluating the same architectural differences at larger scales could provide deeper insights into how these trade-offs evolve with increased model capacity.
+
+Finally, improving evaluation methodologies for RAG systems remains an important area of research. Metrics such as F1 and exact match capture answer correctness but do not fully reflect reasoning quality or context utilization. Developing more fine-grained evaluation metrics that account for reasoning steps, evidence usage, and robustness to noise would enable more comprehensive comparisons across architectures.
+
+In summary, this work highlights the importance of moving beyond retrieval-centric improvements toward architectures that effectively transform and utilize retrieved information. Future research that focuses on structured context representation, efficient indexing, and tighter integration between retrieval and reasoning has the potential to significantly advance the state of RAG systems.

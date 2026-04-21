@@ -1,0 +1,135 @@
+\chapter{Experimental Setup}
+
+This chapter describes the experimental protocol used to evaluate the RAG architectures introduced in Chapter 3. The focus is on reproducibility, controlled comparison, and the practical constraints under which the systems were developed and executed.
+
+\section{Experimental Design}
+
+The experiments are designed as a controlled comparative study of multiple retrieval-augmented generation (RAG) pipelines. Each baseline follows a consistent execution flow consisting of retrieval, context construction, and answer generation.
+
+To ensure a fair comparison, all variables unrelated to retrieval and context representation are held constant. In particular, all baselines use the same base language model, dataset splits, and prompting strategy. This allows performance differences to be attributed directly to retrieval strategy and architectural design.
+
+\section{Computational Environment}
+
+All experiments were conducted using Google Colab with access to NVIDIA A100 GPUs. While this setup provides sufficient compute for large language model inference, it introduces practical constraints on runtime, memory usage, and dataset size.
+
+These constraints directly influenced several experimental design decisions, including limiting dataset size, restricting context length, and controlling the number of retrieved documents.
+
+\section{Model and Inference Configuration}
+
+All baselines use \textbf{Mistral-7B-v2} as the base language model. The model is used in a zero-shot setting without any additional fine-tuning.
+
+Generation is performed using deterministic decoding to ensure consistency across runs:
+
+\begin{itemize}
+    \item Temperature: 0.0
+    \item Top-p: 1.0
+    \item Maximum generation length: 256 tokens
+\end{itemize}
+
+Deterministic decoding minimizes stochastic variation and allows for consistent comparison across different retrieval strategies.
+
+\section{Prompting Strategy}
+
+A unified prompting template is used across all baselines to enforce grounded generation:
+
+\begin{quote}
+\textit{Answer the question using only the provided context. Do not use outside knowledge. Context: [retrieved content] Question: [query]}
+\end{quote}
+
+This formulation ensures that the model relies strictly on retrieved information, allowing evaluation of retrieval quality and context effectiveness.
+
+\section{Document Processing and Indexing}
+
+All datasets are preprocessed into fixed-length chunks prior to indexing.
+
+\begin{itemize}
+    \item Chunk size: approximately 512 tokens
+    \item Overlap: minimal overlap between adjacent chunks
+\end{itemize}
+
+Chunking is necessary to balance retrieval granularity with context length limitations. Smaller chunks improve retrieval precision, while larger chunks preserve semantic coherence.
+
+Dense embeddings are generated using a sentence-transformer encoder and stored in a FAISS index. Cosine similarity is used for nearest-neighbor retrieval.
+
+\section{Retrieval Configuration}
+
+Retrieval is performed using a combination of dense and sparse methods.
+
+\textbf{Dense retrieval:}
+\begin{itemize}
+    \item Top-k retrieval: 10
+\end{itemize}
+
+\textbf{Sparse retrieval (BM25):}
+\begin{itemize}
+    \item Top-k retrieval: 10
+\end{itemize}
+
+\textbf{Hybrid retrieval:}
+Dense and sparse results are combined using equal weighting, followed by normalization.
+
+\textbf{Reranking:}
+A cross-encoder reranker is applied to the merged results, producing a refined top-k set used for context construction.
+
+\section{Baseline Execution Protocol}
+
+Each baseline modifies only the context construction stage while keeping retrieval limits and model configuration consistent.
+
+\subsection{Traditional RAG}
+
+Hybrid retrieval followed by reranking is used. The top-ranked passages are concatenated into a single context string without further processing. This results in longer contexts with potential redundancy.
+
+\subsection{StructRAG (Knowledge Graph)}
+
+A knowledge graph is constructed using NLP-based extraction of entities and relationships. Retrieval is performed over graph structures rather than independent text chunks.
+
+Multi-hop traversal is used to gather related information, which is then linearized into text before being passed to the model. This approach introduces structure into the retrieval process while maintaining compatibility with text-based generation.
+
+\subsection{CLaRa-Inspired Pipeline}
+
+The CLaRa-inspired pipeline introduces an intermediate compression stage between retrieval and generation.
+
+Retrieved documents are processed using prompt-based summarization, producing a condensed representation of the context. This step approximates the behavior of a learned compression module without requiring additional training.
+
+The compressed representation is then used as input to the generation stage.
+
+\subsubsection{Noisy Retrieval Variant}
+
+To evaluate robustness, a noisy retrieval condition is introduced. In this setting:
+
+\begin{itemize}
+    \item The number of retrieved documents is increased
+    \item Irrelevant or weakly related documents are intentionally included
+\end{itemize}
+
+This setup simulates degraded retrieval quality and tests the ability of compression-based pipelines to filter noise.
+
+\subsection{LLM-Based Compression}
+
+In this baseline, the language model is explicitly used to compress retrieved documents via summarization prompts.
+
+The compressed output replaces the original context and is used for answer generation. This approach evaluates the effectiveness of LLM-driven compression without additional architectural components.
+
+\section{Context Length and Efficiency Considerations}
+
+A central constraint across all experiments is the limited context window of the language model. Passing large volumes of raw text increases token usage, leading to higher latency and reduced efficiency.
+
+To address this, all pipelines enforce consistent limits on retrieval size, chunk granularity, and context construction. In particular, the number of retrieved documents is capped using a fixed top-$k$ strategy, document chunks are constrained to a uniform size, and compression stages are applied where applicable. These constraints ensure that comparisons reflect realistic deployment conditions while maintaining consistency across baselines.
+
+\section{Datasets}
+
+Experiments are conducted on five benchmark question answering datasets: HotpotQA, Natural Questions (Open), MuSiQue, TriviaQA, and 2WikiMultiHopQA. Each dataset is restricted to a subset of approximately 4,000 validation samples.
+
+This limitation is primarily driven by computational constraints associated with large language model inference on GPU-based environments. At the same time, the selected subset size is sufficient to capture diverse query types and maintain representative evaluation across all baselines.
+
+\section{Result Logging and Reproducibility}
+
+For each query, the system records the input query, retrieved context, generated answer, and corresponding ground truth. These outputs are stored in structured formats such as JSON or CSV files.
+
+This design enables reproducibility, facilitates post-hoc analysis, and allows for systematic comparison across baselines. It also supports detailed error analysis by preserving intermediate outputs such as retrieved context and compressed representations.
+
+\section{Fairness and Control Variables}
+
+To ensure experimental validity, all baselines are evaluated under a consistent set of controlled conditions. These include the use of a common base language model (Mistral-7B-v2), identical dataset subsets, a unified prompt structure, and fixed retrieval limits such as top-$k$ values.
+
+By controlling these variables, the experimental setup isolates the impact of retrieval strategy and context representation, ensuring that observed differences in performance are not influenced by external factors.
